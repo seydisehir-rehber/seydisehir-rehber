@@ -2,14 +2,198 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Seydişehir Rehberi" />
   <title>Seydişehir Rehberi</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #14181f;
+      --muted: #5c6675;
+      --accent: #0f5c4d;
+      --border: #dfe4ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 680px; margin: 0 auto; }
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 6px 0 0; opacity: 0.9; font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    form { display: grid; gap: 10px; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .item:last-child { border-bottom: none; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .del {
+      background: #fee2e2;
+      color: #991b1b;
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      align-self: flex-start;
+    }
+    .status { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  </style>
 </head>
 <body>
-  <main id="app">
-    <h1>Seydişehir Rehberi</h1>
-    <p>Yayına alındı. Uygulama kodunu bu dosyaya yapıştırabilirsin.</p>
-  </main>
+  <div class="app">
+    <header>
+      <h1>Seydişehir Rehberi</h1>
+      <p>Yerel kayıtlar, telefonlar ve notlar</p>
+    </header>
+
+    <section class="card">
+      <form id="entryForm">
+        <input id="title" type="text" placeholder="Kayıt adı (örn. Belediye, Nöbetçi Eczane)" required />
+        <select id="category">
+          <option value="Kurum / Telefon">Kurum / Telefon</option>
+          <option value="Mekan">Mekan</option>
+          <option value="Not">Not</option>
+        </select>
+        <input id="phone" type="tel" placeholder="Telefon veya adres (opsiyonel)" />
+        <textarea id="note" rows="2" placeholder="Kısa açıklama"></textarea>
+        <button type="submit">Kaydet</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="status" id="status">Firestore bağlantısı bekleniyor...</div>
+      <input id="search" type="search" placeholder="Ara..." style="margin-bottom:10px;" />
+      <div id="list"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Kendi Firebase Console -> Project settings -> Your apps config bilgilerini buraya yaz
+    const firebaseConfig = {
+      apiKey: "BURAYA_API_KEY",
+      authDomain: "BURAYA_AUTH_DOMAIN",
+      projectId: "BURAYA_PROJECT_ID",
+      storageBucket: "BURAYA_STORAGE_BUCKET",
+      messagingSenderId: "BURAYA_SENDER_ID",
+      appId: "BURAYA_APP_ID"
+    };
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("list");
+    const formEl = document.getElementById("entryForm");
+    const searchEl = document.getElementById("search");
+
+    let items = [];
+    let db = null;
+    let colRef = null;
+
+    const render = () => {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = items.filter(i =>
+        [i.title, i.category, i.phone, i.note].some(v => (v || "").toLowerCase().includes(q))
+      );
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="meta">Henüz kayıt yok.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(i => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(i.title)}</strong> · <span class="meta">${escapeHtml(i.category)}</span>
+            ${i.phone ? `<div class="meta">${escapeHtml(i.phone)}</div>` : ""}
+            ${i.note ? `<div class="meta">${escapeHtml(i.note)}</div>` : ""}
+          </div>
+          <button class="del" data-id="${i.id}">Sil</button>
+        </div>
+      `).join("");
+    };
+
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      colRef = collection(db, "rehber_kayitlari");
+      statusEl.textContent = "Firestore bağlı · Canlı senkron";
+
+      onSnapshot(query(colRef, orderBy("createdAt", "desc")), (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }, (err) => {
+        statusEl.textContent = "Firestore okuma hatası: " + err.message;
+      });
+    } catch (err) {
+      statusEl.textContent = "Config eksik: " + err.message;
+      render();
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        phone: document.getElementById("phone").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        createdAt: serverTimestamp()
+      };
+      if (!payload.title || !colRef) return;
+      await addDoc(colRef, payload);
+      formEl.reset();
+    });
+
+    listEl.addEventListener("click", async (e) => {
+      const id = e.target.dataset.id;
+      if (!id || !colRef) return;
+      await deleteDoc(doc(colRef, id));
+    });
+
+    searchEl.addEventListener("input", render);
+  </script>
 </body>
 </html>
