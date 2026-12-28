@@ -3,78 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Seydişehir yerel kayıtlar, kurum telefonları ve kısa notlar rehberi." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Seydişehir Rehberi" />
   <title>Seydişehir Rehberi</title>
   <style>
-    :root {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --text: #14181f;
-      --muted: #5c6675;
-      --accent: #0f5c4d;
-      --border: #dfe4ec;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .app { max-width: 680px; margin: 0 auto; }
-    header {
-      background: var(--accent);
-      color: #fff;
-      padding: 18px 20px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-    }
-    header h1 { margin: 0; font-size: 1.35rem; }
-    header p { margin: 6px 0 0; opacity: 0.9; font-size: 0.92rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    form { display: grid; gap: 10px; }
-    input, select, textarea, button {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 1rem;
-      font-family: inherit;
-    }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .item {
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .item:last-child { border-bottom: none; }
-    .meta { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .del {
-      background: #fee2e2;
-      color: #991b1b;
-      width: auto;
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      align-self: flex-start;
-    }
-    .status { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    :root { --bg:#f4f6f8; --card:#fff; --text:#14181f; --muted:#5c6675; --accent:#0f5c4d; --border:#dfe4ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .app { max-width:680px; margin:0 auto; }
+    header { background:var(--accent); color:#fff; padding:18px 20px; border-radius:14px; margin-bottom:14px; }
+    header h1 { margin:0; font-size:1.35rem; }
+    header p { margin:6px 0 0; opacity:.9; font-size:.92rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+    form { display:grid; gap:10px; }
+    input,select,textarea,button { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); font-size:1rem; font-family:inherit; }
+    button { background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; }
+    .item { border-bottom:1px solid var(--border); padding:12px 0; display:flex; justify-content:space-between; gap:12px; }
+    .item:last-child { border-bottom:none; }
+    .meta { color:var(--muted); font-size:.85rem; margin-top:4px; }
+    .del { background:#fee2e2; color:#991b1b; width:auto; padding:6px 10px; font-size:.85rem; align-self:flex-start; }
+    .status { font-size:.85rem; color:var(--muted); margin-bottom:10px; }
   </style>
 </head>
 <body>
@@ -112,14 +62,14 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Kendi Firebase Console -> Project settings -> Your apps config bilgilerini buraya yaz
     const firebaseConfig = {
-      apiKey: "BURAYA_API_KEY",
-      authDomain: "BURAYA_AUTH_DOMAIN",
-      projectId: "BURAYA_PROJECT_ID",
-      storageBucket: "BURAYA_STORAGE_BUCKET",
-      messagingSenderId: "BURAYA_SENDER_ID",
-      appId: "BURAYA_APP_ID"
+      apiKey: "AIzaSyDkUtRqV5VPGUA4J66ej-Lj6iinmTk6ZHE",
+      authDomain: "seydisehir-rehber.firebaseapp.com",
+      projectId: "seydisehir-rehber",
+      storageBucket: "seydisehir-rehber.firebasestorage.app",
+      messagingSenderId: "448983412207",
+      appId: "1:448983412207:web:b1672fa8a426174ce81a1a",
+      measurementId: "G-TMZF8KSCVC"
     };
 
     const statusEl = document.getElementById("status");
@@ -128,7 +78,6 @@
     const searchEl = document.getElementById("search");
 
     let items = [];
-    let db = null;
     let colRef = null;
 
     const render = () => {
@@ -153,12 +102,12 @@
     };
 
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     }[m]));
 
     try {
       const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
+      const db = getFirestore(app);
       colRef = collection(db, "rehber_kayitlari");
       statusEl.textContent = "Firestore bağlı · Canlı senkron";
 
@@ -166,10 +115,10 @@
         items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         render();
       }, (err) => {
-        statusEl.textContent = "Firestore okuma hatası: " + err.message;
+        statusEl.textContent = "Okuma hatası: " + err.message;
       });
     } catch (err) {
-      statusEl.textContent = "Config eksik: " + err.message;
+      statusEl.textContent = "Başlatma hatası: " + err.message;
       render();
     }
 
@@ -183,14 +132,22 @@
         createdAt: serverTimestamp()
       };
       if (!payload.title || !colRef) return;
-      await addDoc(colRef, payload);
-      formEl.reset();
+      try {
+        await addDoc(colRef, payload);
+        formEl.reset();
+      } catch (err) {
+        statusEl.textContent = "Kayıt hatası: " + err.message;
+      }
     });
 
     listEl.addEventListener("click", async (e) => {
       const id = e.target.dataset.id;
       if (!id || !colRef) return;
-      await deleteDoc(doc(colRef, id));
+      try {
+        await deleteDoc(doc(colRef, id));
+      } catch (err) {
+        statusEl.textContent = "Silme hatası: " + err.message;
+      }
     });
 
     searchEl.addEventListener("input", render);
