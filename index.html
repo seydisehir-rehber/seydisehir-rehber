@@ -1,66 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Seydişehir yerel kayıtlar, kurum telefonları ve kısa notlar rehberi." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Seydişehir Rehberi" />
   <title>Seydişehir Rehberi</title>
   <style>
-    :root { --bg:#f4f6f8; --card:#fff; --text:#14181f; --muted:#5c6675; --accent:#0f5c4d; --border:#dfe4ec; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .app { max-width:680px; margin:0 auto; }
-    header { background:var(--accent); color:#fff; padding:18px 20px; border-radius:14px; margin-bottom:14px; }
-    header h1 { margin:0; font-size:1.35rem; }
-    header p { margin:6px 0 0; opacity:.9; font-size:.92rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
-    form { display:grid; gap:10px; }
-    input,select,textarea,button { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); font-size:1rem; font-family:inherit; }
-    button { background:var(--accent); color:#fff; border:none; font-weight:600; cursor:pointer; }
-    .item { border-bottom:1px solid var(--border); padding:12px 0; display:flex; justify-content:space-between; gap:12px; }
-    .item:last-child { border-bottom:none; }
-    .meta { color:var(--muted); font-size:.85rem; margin-top:4px; }
-    .del { background:#fee2e2; color:#991b1b; width:auto; padding:6px 10px; font-size:.85rem; align-self:flex-start; }
-    .status { font-size:.85rem; color:var(--muted); margin-bottom:10px; }
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #14181f;
+      --muted: #5c6675;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+
+    .hero {
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0f172a, var(--accent));
+      color: #fff;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .hero p { margin: 0 0 14px; opacity: 0.92; font-size: 0.95rem; }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+    .chip.active { background: #fff; color: #0f172a; font-weight: 600; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: grid; gap: 10px; margin-bottom: 10px; }
+    input, select, button.primary {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .item:last-child { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .del {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>Seydişehir Rehberi</h1>
-      <p>Yerel kayıtlar, telefonlar ve notlar</p>
+  <div class="wrap">
+    <header class="hero">
+      <span class="hero-tag">Seydişehir Rehberi</span>
+      <h1>Şehrimize Hoş Geldiniz</h1>
+      <p>Usta, esnaf, telefonlar ve notlar tek listede.</p>
+      <div class="hero-chips" id="categoryChips">
+        <button type="button" class="chip active" data-category="all">Tümü</button>
+        <button type="button" class="chip" data-category="Elektrikçi">Elektrikçi</button>
+        <button type="button" class="chip" data-category="Tesisat">Tesisat</button>
+        <button type="button" class="chip" data-category="Acil">Acil</button>
+      </div>
     </header>
 
     <section class="card">
-      <form id="entryForm">
-        <input id="title" type="text" placeholder="Kayıt adı (örn. Belediye, Nöbetçi Eczane)" required />
-        <select id="category">
-          <option value="Kurum / Telefon">Kurum / Telefon</option>
-          <option value="Mekan">Mekan</option>
-          <option value="Not">Not</option>
-        </select>
-        <input id="phone" type="tel" placeholder="Telefon veya adres (opsiyonel)" />
-        <textarea id="note" rows="2" placeholder="Kısa açıklama"></textarea>
-        <button type="submit">Kaydet</button>
+      <form id="addForm">
+        <div class="row">
+          <input id="adInput" type="text" placeholder="İsim / İşletme adı" required />
+          <input id="turInput" type="text" placeholder="Kategori (örn. Elektrikçi)" required />
+          <input id="telInput" type="tel" placeholder="Telefon (opsiyonel)" />
+        </div>
+        <button class="primary" type="submit">Kayıt Ekle</button>
       </form>
     </section>
 
     <section class="card">
-      <div class="status" id="status">Firestore bağlantısı bekleniyor...</div>
-      <input id="search" type="search" placeholder="Ara..." style="margin-bottom:10px;" />
-      <div id="list"></div>
+      <input id="searchInput" type="search" placeholder="İsim veya kategori ara..." style="margin-bottom:10px;" />
+      <div id="list">Yükleniyor...</div>
     </section>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, doc,
-      onSnapshot, query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDkUtRqV5VPGUA4J66ej-Lj6iinmTk6ZHE",
@@ -72,85 +148,100 @@
       measurementId: "G-TMZF8KSCVC"
     };
 
-    const statusEl = document.getElementById("status");
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "rehber_kayitlari");
+
+    const addForm = document.getElementById("addForm");
     const listEl = document.getElementById("list");
-    const formEl = document.getElementById("entryForm");
-    const searchEl = document.getElementById("search");
+    const chips = document.querySelectorAll("#categoryChips .chip");
+    const searchInput = document.getElementById("searchInput");
 
-    let items = [];
-    let colRef = null;
+    let allRecords = [];
+    let activeCategory = "all";
 
-    const render = () => {
-      const q = searchEl.value.trim().toLowerCase();
-      const filtered = items.filter(i =>
-        [i.title, i.category, i.phone, i.note].some(v => (v || "").toLowerCase().includes(q))
-      );
+    const escapeHtml = (str = "") =>
+      String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+    function renderRehber(category = activeCategory, term = searchInput.value.trim().toLowerCase()) {
+      const filtered = allRecords.filter((item) => {
+        const matchCat = category === "all" || (item.tur || "").toLowerCase() === category.toLowerCase();
+        const hay = `${item.ad || ""} ${item.tur || ""} ${item.tel || ""}`.toLowerCase();
+        const matchTerm = !term || hay.includes(term);
+        return matchCat && matchTerm;
+      });
+
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="meta">Henüz kayıt yok.</div>';
+        listEl.innerHTML = `<div class="muted">Kayıt bulunamadı.</div>`;
         return;
       }
-      listEl.innerHTML = filtered.map(i => `
-        <div class="item">
-          <div>
-            <strong>${escapeHtml(i.title)}</strong> · <span class="meta">${escapeHtml(i.category)}</span>
-            ${i.phone ? `<div class="meta">${escapeHtml(i.phone)}</div>` : ""}
-            ${i.note ? `<div class="meta">${escapeHtml(i.note)}</div>` : ""}
+
+      listEl.innerHTML = filtered.map((item) => {
+        const cleanTel = (item.tel || "").replace(/[^+\d]/g, "");
+        const telLink = item.tel
+          ? `<div class="muted"><a href="tel:${escapeHtml(cleanTel)}">${escapeHtml(item.tel)}</a></div>`
+          : "";
+        return `
+          <div class="item">
+            <div>
+              <strong>${escapeHtml(item.ad || "")}</strong>
+              <div class="muted">${escapeHtml(item.tur || "")}</div>
+              ${telLink}
+            </div>
+            <button type="button" class="del" data-id="${escapeHtml(item.id)}">Sil</button>
           </div>
-          <button class="del" data-id="${i.id}">Sil</button>
-        </div>
-      `).join("");
-    };
+        `;
+      }).join("");
 
-    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[m]));
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      colRef = collection(db, "rehber_kayitlari");
-      statusEl.textContent = "Firestore bağlı · Canlı senkron";
-
-      onSnapshot(query(colRef, orderBy("createdAt", "desc")), (snap) => {
-        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        render();
-      }, (err) => {
-        statusEl.textContent = "Okuma hatası: " + err.message;
+      listEl.querySelectorAll(".del").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await deleteDoc(doc(db, "rehber_kayitlari", btn.dataset.id));
+          } catch (err) {
+            alert("Silinemedi: " + err.message);
+          }
+        });
       });
-    } catch (err) {
-      statusEl.textContent = "Başlatma hatası: " + err.message;
-      render();
     }
 
-    formEl.addEventListener("submit", async (e) => {
+    window.renderRehber = renderRehber;
+
+    addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = {
-        title: document.getElementById("title").value.trim(),
-        category: document.getElementById("category").value,
-        phone: document.getElementById("phone").value.trim(),
-        note: document.getElementById("note").value.trim(),
-        createdAt: serverTimestamp()
-      };
-      if (!payload.title || !colRef) return;
+      const ad = document.getElementById("adInput").value.trim();
+      const tur = document.getElementById("turInput").value.trim();
+      const tel = document.getElementById("telInput").value.trim();
+      if (!ad || !tur) return;
+
       try {
-        await addDoc(colRef, payload);
-        formEl.reset();
+        await addDoc(colRef, { ad, tur, tel, createdAt: serverTimestamp() });
+        addForm.reset();
       } catch (err) {
-        statusEl.textContent = "Kayıt hatası: " + err.message;
+        alert("Kaydedilemedi: " + err.message);
       }
     });
 
-    listEl.addEventListener("click", async (e) => {
-      const id = e.target.dataset.id;
-      if (!id || !colRef) return;
-      try {
-        await deleteDoc(doc(colRef, id));
-      } catch (err) {
-        statusEl.textContent = "Silme hatası: " + err.message;
-      }
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.category;
+        renderRehber();
+      });
     });
 
-    searchEl.addEventListener("input", render);
+    searchInput.addEventListener("input", () => renderRehber());
+
+    onSnapshot(colRef, (snap) => {
+      allRecords = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      renderRehber();
+    }, (err) => {
+      listEl.innerHTML = `<div class="muted">Veri okunamadı: ${escapeHtml(err.message)}</div>`;
+    });
   </script>
 </body>
 </html>
