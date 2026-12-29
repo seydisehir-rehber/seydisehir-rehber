@@ -32,7 +32,7 @@
       border-radius: 18px;
       background: linear-gradient(135deg, #0f172a, var(--accent));
       color: #fff;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
     }
     .hero-tag {
@@ -56,6 +56,16 @@
       color: #fff;
     }
     .chip.active { background: #fff; color: #0f172a; font-weight: 600; }
+
+    .portal-widgets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) {
+      .portal-widgets { grid-template-columns: 1fr; }
+    }
 
     .card {
       background: var(--card);
@@ -89,6 +99,7 @@
     }
     .item:last-child { border-bottom: none; }
     .muted { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .temp-big { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-top: 4px; }
     .del {
       background: #fee2e2;
       color: #991b1b;
@@ -114,11 +125,21 @@
       </div>
     </header>
 
+    <section class="portal-widgets">
+      <div class="card" id="weatherBox" style="margin:0;">Hava durumu yükleniyor...</div>
+      <div class="card" id="prayerBox" style="margin:0;">Vakit yükleniyor...</div>
+    </section>
+
     <section class="card">
       <form id="addForm">
         <div class="row">
           <input id="adInput" type="text" placeholder="İsim / İşletme adı" required />
-          <input id="turInput" type="text" placeholder="Kategori (örn. Elektrikçi)" required />
+          <select id="turInput" required>
+            <option value="">Kategori seçin</option>
+            <option value="Elektrikçi">Elektrikçi</option>
+            <option value="Tesisat">Tesisat</option>
+            <option value="Acil">Acil</option>
+          </select>
           <input id="telInput" type="tel" placeholder="Telefon (opsiyonel)" />
         </div>
         <button class="primary" type="submit">Kayıt Ekle</button>
@@ -132,13 +153,74 @@
   </div>
 
   <script type="module">
+    const LAT = 37.42;
+    const LON = 31.85;
+    const CACHE_MS = 30 * 60 * 1000;
+
+    async function loadCached(key, fetcher) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < CACHE_MS) return parsed.data;
+        }
+      } catch {}
+      const data = await fetcher();
+      try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+      return data;
+    }
+
+    async function renderWeather() {
+      const el = document.getElementById("weatherBox");
+      try {
+        const data = await loadCached("seydi_weather_v1", async () => {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Hava API hatası");
+          return res.json();
+        });
+        const temp = Math.round(data.current.temperature_2m);
+        el.innerHTML = `
+          <strong>Seydişehir Hava</strong>
+          <div class="temp-big">${temp}°C</div>
+          <div class="muted">Kaynak: Open-Meteo</div>
+        `;
+      } catch {
+        el.innerHTML = `<strong>Seydişehir Hava</strong><div class="muted">Şu an alınamadı</div>`;
+      }
+    }
+
+    async function renderPrayer() {
+      const el = document.getElementById("prayerBox");
+      try {
+        const data = await loadCached("seydi_prayer_v1", async () => {
+          const url = `https://api.aladhan.com/v1/timings?latitude=${LAT}&longitude=${LON}&method=13`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Vakit API hatası");
+          return res.json();
+        });
+        const t = data.data.timings;
+        el.innerHTML = `
+          <strong>Vakitler</strong>
+          <div class="muted">İmsak: <b>${t.Fajr}</b> · Öğle: <b>${t.Dhuhr}</b></div>
+          <div class="muted">Akşam: <b>${t.Maghrib}</b> · Yatsı: <b>${t.Isha}</b></div>
+        `;
+      } catch {
+        el.innerHTML = `<strong>Vakitler</strong><div class="muted">Şu an alınamadı</div>`;
+      }
+    }
+
+    renderWeather();
+    renderPrayer();
+  </script>
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, doc,
       onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
+const firebaseConfig = {
       apiKey: "AIzaSyDkUtRqV5VPGUA4J66ej-Lj6iinmTk6ZHE",
       authDomain: "seydisehir-rehber.firebaseapp.com",
       projectId: "seydisehir-rehber",
@@ -147,6 +229,7 @@
       appId: "1:448983412207:web:b1672fa8a426174ce81a1a",
       measurementId: "G-TMZF8KSCVC"
     };
+    
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -165,11 +248,23 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
-    function renderRehber(category = activeCategory, term = searchInput.value.trim().toLowerCase()) {
+    const normalizeTr = (str = "") =>
+      String(str)
+        .trim()
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c");
+
+    function renderRehber(category = activeCategory, term = searchInput.value.trim()) {
+      const normTerm = normalizeTr(term);
       const filtered = allRecords.filter((item) => {
-        const matchCat = category === "all" || (item.tur || "").toLowerCase() === category.toLowerCase();
-        const hay = `${item.ad || ""} ${item.tur || ""} ${item.tel || ""}`.toLowerCase();
-        const matchTerm = !term || hay.includes(term);
+        const matchCat = category === "all" || normalizeTr(item.tur) === normalizeTr(category);
+        const hay = normalizeTr(`${item.ad || ""} ${item.tur || ""} ${item.tel || ""}`);
+        const matchTerm = !normTerm || hay.includes(normTerm);
         return matchCat && matchTerm;
       });
 
